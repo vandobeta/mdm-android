@@ -1,0 +1,185 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.mdm.android"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/workspace/project/app/src/main/AndroidManifest.xml:5:5-67
+11-->/workspace/project/app/src/main/AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/workspace/project/app/src/main/AndroidManifest.xml:6:5-79
+12-->/workspace/project/app/src/main/AndroidManifest.xml:6:22-76
+13    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+13-->/workspace/project/app/src/main/AndroidManifest.xml:7:5-76
+13-->/workspace/project/app/src/main/AndroidManifest.xml:7:22-73
+14    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+14-->/workspace/project/app/src/main/AndroidManifest.xml:8:5-76
+14-->/workspace/project/app/src/main/AndroidManifest.xml:8:22-73
+15    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+15-->/workspace/project/app/src/main/AndroidManifest.xml:9:5-75
+15-->/workspace/project/app/src/main/AndroidManifest.xml:9:22-72
+16    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+16-->/workspace/project/app/src/main/AndroidManifest.xml:10:5-80
+16-->/workspace/project/app/src/main/AndroidManifest.xml:10:22-77
+17    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+17-->/workspace/project/app/src/main/AndroidManifest.xml:11:5-81
+17-->/workspace/project/app/src/main/AndroidManifest.xml:11:22-78
+18    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+18-->/workspace/project/app/src/main/AndroidManifest.xml:12:5-95
+18-->/workspace/project/app/src/main/AndroidManifest.xml:12:22-92
+19    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+19-->/workspace/project/app/src/main/AndroidManifest.xml:13:5-82
+19-->/workspace/project/app/src/main/AndroidManifest.xml:13:22-79
+20    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+20-->/workspace/project/app/src/main/AndroidManifest.xml:14:5-77
+20-->/workspace/project/app/src/main/AndroidManifest.xml:14:22-74
+21
+22    <permission
+22-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
+23        android:name="com.mdm.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+23-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
+24        android:protectionLevel="signature" />
+24-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
+25
+26    <uses-permission android:name="com.mdm.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+26-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
+26-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
+27
+28    <application
+28-->/workspace/project/app/src/main/AndroidManifest.xml:16:5-36:19
+29        android:name="com.mdm.android.MDMApplication"
+29-->/workspace/project/app/src/main/AndroidManifest.xml:17:9-39
+30        android:allowBackup="true"
+30-->/workspace/project/app/src/main/AndroidManifest.xml:18:9-35
+31        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+31-->[androidx.core:core:1.12.0] /home/openhands/.gradle/caches/transforms-3/ee6f7157af34465f76ee20e364b541ef/transformed/core-1.12.0/AndroidManifest.xml:28:18-86
+32        android:dataExtractionRules="@xml/data_extraction_rules"
+32-->/workspace/project/app/src/main/AndroidManifest.xml:19:9-65
+33        android:debuggable="true"
+34        android:extractNativeLibs="false"
+35        android:fullBackupContent="@xml/backup_rules"
+35-->/workspace/project/app/src/main/AndroidManifest.xml:20:9-54
+36        android:icon="@mipmap/ic_launcher"
+36-->/workspace/project/app/src/main/AndroidManifest.xml:21:9-43
+37        android:label="@string/app_name"
+37-->/workspace/project/app/src/main/AndroidManifest.xml:22:9-41
+38        android:roundIcon="@mipmap/ic_launcher_round"
+38-->/workspace/project/app/src/main/AndroidManifest.xml:23:9-54
+39        android:supportsRtl="true"
+39-->/workspace/project/app/src/main/AndroidManifest.xml:24:9-35
+40        android:theme="@style/Theme.MDMAndroid" >
+40-->/workspace/project/app/src/main/AndroidManifest.xml:25:9-48
+41        <activity
+41-->/workspace/project/app/src/main/AndroidManifest.xml:27:9-35:20
+42            android:name="com.mdm.android.MainActivity"
+42-->/workspace/project/app/src/main/AndroidManifest.xml:28:13-41
+43            android:exported="true"
+43-->/workspace/project/app/src/main/AndroidManifest.xml:29:13-36
+44            android:theme="@style/Theme.MDMAndroid" >
+44-->/workspace/project/app/src/main/AndroidManifest.xml:30:13-52
+45            <intent-filter>
+45-->/workspace/project/app/src/main/AndroidManifest.xml:31:13-34:29
+46                <action android:name="android.intent.action.MAIN" />
+46-->/workspace/project/app/src/main/AndroidManifest.xml:32:17-69
+46-->/workspace/project/app/src/main/AndroidManifest.xml:32:25-66
+47
+48                <category android:name="android.intent.category.LAUNCHER" />
+48-->/workspace/project/app/src/main/AndroidManifest.xml:33:17-77
+48-->/workspace/project/app/src/main/AndroidManifest.xml:33:27-74
+49            </intent-filter>
+50        </activity>
+51        <activity
+51-->[androidx.compose.ui:ui-tooling-android:1.5.4] /home/openhands/.gradle/caches/transforms-3/7f1cd48946387d9d4eb7a36ad07ae759/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+52            android:name="androidx.compose.ui.tooling.PreviewActivity"
+52-->[androidx.compose.ui:ui-tooling-android:1.5.4] /home/openhands/.gradle/caches/transforms-3/7f1cd48946387d9d4eb7a36ad07ae759/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+53            android:exported="true" />
+53-->[androidx.compose.ui:ui-tooling-android:1.5.4] /home/openhands/.gradle/caches/transforms-3/7f1cd48946387d9d4eb7a36ad07ae759/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+54        <activity
+54-->[androidx.compose.ui:ui-test-manifest:1.5.4] /home/openhands/.gradle/caches/transforms-3/51fec66a67d289fd0c063346232b6922/transformed/ui-test-manifest-1.5.4/AndroidManifest.xml:23:9-25:39
+55            android:name="androidx.activity.ComponentActivity"
+55-->[androidx.compose.ui:ui-test-manifest:1.5.4] /home/openhands/.gradle/caches/transforms-3/51fec66a67d289fd0c063346232b6922/transformed/ui-test-manifest-1.5.4/AndroidManifest.xml:24:13-63
+56            android:exported="true" />
+56-->[androidx.compose.ui:ui-test-manifest:1.5.4] /home/openhands/.gradle/caches/transforms-3/51fec66a67d289fd0c063346232b6922/transformed/ui-test-manifest-1.5.4/AndroidManifest.xml:25:13-36
+57
+58        <provider
+58-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+59            android:name="androidx.startup.InitializationProvider"
+59-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+60            android:authorities="com.mdm.android.androidx-startup"
+60-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+61            android:exported="false" >
+61-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+62            <meta-data
+62-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+63                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+63-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+64                android:value="androidx.startup" />
+64-->[androidx.emoji2:emoji2:1.4.0] /home/openhands/.gradle/caches/transforms-3/d40bef7aa3016c3d396a1e3e28fc49ae/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+65            <meta-data
+65-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/openhands/.gradle/caches/transforms-3/7720567b4de131d82ff8c2af84f8adc7/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+66                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+66-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/openhands/.gradle/caches/transforms-3/7720567b4de131d82ff8c2af84f8adc7/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+67                android:value="androidx.startup" />
+67-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/openhands/.gradle/caches/transforms-3/7720567b4de131d82ff8c2af84f8adc7/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+68            <meta-data
+68-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+69                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+69-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+70                android:value="androidx.startup" />
+70-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+71        </provider>
+72
+73        <service
+73-->[androidx.room:room-runtime:2.6.1] /home/openhands/.gradle/caches/transforms-3/d09352c77be790bdafb3436cf206b195/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+74            android:name="androidx.room.MultiInstanceInvalidationService"
+74-->[androidx.room:room-runtime:2.6.1] /home/openhands/.gradle/caches/transforms-3/d09352c77be790bdafb3436cf206b195/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+75            android:directBootAware="true"
+75-->[androidx.room:room-runtime:2.6.1] /home/openhands/.gradle/caches/transforms-3/d09352c77be790bdafb3436cf206b195/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+76            android:exported="false" />
+76-->[androidx.room:room-runtime:2.6.1] /home/openhands/.gradle/caches/transforms-3/d09352c77be790bdafb3436cf206b195/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+77
+78        <receiver
+78-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+79            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+80            android:directBootAware="false"
+80-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+81            android:enabled="true"
+81-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+82            android:exported="true"
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+83            android:permission="android.permission.DUMP" >
+83-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+84            <intent-filter>
+84-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+85                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+86            </intent-filter>
+87            <intent-filter>
+87-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+88                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+89            </intent-filter>
+90            <intent-filter>
+90-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+91                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+92            </intent-filter>
+93            <intent-filter>
+93-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+94                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+94-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+94-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/openhands/.gradle/caches/transforms-3/d3715dcc615e2efb6713a20de9b5b380/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+95            </intent-filter>
+96        </receiver>
+97    </application>
+98
+99</manifest>
