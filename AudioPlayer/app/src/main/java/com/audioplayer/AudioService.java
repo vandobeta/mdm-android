@@ -131,6 +131,52 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         return START_STICKY;
     }
     
+
+    /**
+     * Continuous monitoring loop that handles playback based on user presence and time
+     */
+    private void startPlaybackMonitoring(int initialHour, long initialElapsedHours) {
+        final Handler handler = new Handler();
+        
+        Runnable runnable = new Runnable() {
+            int hour = initialHour;
+            long elapsedHours = initialElapsedHours;
+            
+            @Override
+            public void run() {
+                try {
+                    int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                    long currentElapsed = (System.currentTimeMillis() - bootTime) / (1000 * 60 * 60);
+                    
+                    boolean userPresent = isUserPresent();
+                    boolean shouldPlay = shouldPlayNow(currentHour, currentElapsed);
+                    
+                    if (!userPresent && shouldPlay) {
+                        if (!isPlaying) {
+                            Log.d(TAG, "Starting playback - user away and time is right");
+                            if (requestAudioFocus()) {
+                                startPlayback();
+                            }
+                        }
+                        enforceVolume();
+                    } else {
+                        if (isPlaying) {
+                            Log.d(TAG, "Stopping playback - user present or wrong time");
+                            pausePlayback();
+                        }
+                    }
+                    
+                } catch (Exception e) {
+                    Log.e(TAG, "Error in monitoring: " + e.getMessage());
+                }
+                
+                handler.postDelayed(this, 2000);
+            }
+        };
+        
+        handler.post(runnable);
+    }
+
     /**
      * Check if user is present (device is unlocked)
      * User is considered NOT present when:
