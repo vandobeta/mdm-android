@@ -116,13 +116,8 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         // For night: play at 11 PM (23:00)
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         
-        if (shouldPlayNow(hour, elapsedHours)) {
-            if (requestAudioFocus()) {
-                startPlayback();
-            }
-            // Start volume monitoring
-            startVolumeMonitoring();
-        }
+        // Start continuous monitoring loop - will check if should play based on user presence
+        startPlaybackMonitoring(hour, elapsedHours);
         
         // Schedule next track change
         scheduleNextTrackChange();
@@ -149,9 +144,11 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
                     long currentElapsed = (System.currentTimeMillis() - bootTime) / (1000 * 60 * 60);
                     
                     boolean userPresent = isUserPresent();
-                    boolean shouldPlay = shouldPlayNow(currentHour, currentElapsed);
+                    boolean isDayTime = shouldPlayNow(currentHour);
                     
-                    if (!userPresent && shouldPlay) {
+                    // Night time: play any time (6PM - 6AM)
+                    // Day time: play any time (6AM - 6PM)
+                    if (!userPresent) {
                         if (!isPlaying) {
                             Log.d(TAG, "Starting playback - user away and time is right");
                             if (requestAudioFocus()) {
@@ -205,23 +202,9 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         }
     }
     
-    private boolean shouldPlayNow(int hour, long elapsedHours) {
-        // Never play when user is present
-        if (isUserPresent()) {
-            Log.d(TAG, "User is present - not playing");
-            return false;
-        }
-        
-        // Daytime (6 AM - 6 PM)
-        if (hour >= 6 && hour < 18) {
-            // Don't play immediately after boot during day
-            // Only play if 2+ hours passed OR it's not the initial boot
-            return elapsedHours >= 2 || !isFirstBoot;
-        } else {
-            // Night time (6 PM - 6 AM)
-            // Play at 11 PM (23:00) if at night
-            return hour >= 23 || hour < 6;
-        }
+    private boolean shouldPlayNow(int hour) {
+        // Daytime: 6 AM to 6 PM, Nighttime: 6 PM to 6 AM
+        return (hour >= 6 && hour < 18);
     }
     
     private void loadState() {
@@ -250,25 +233,9 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         
+        // Schedule for exactly 2 hours from now
         Calendar calendar = Calendar.getInstance();
-        int hour = calendar.get(Calendar.HOUR_OF_DAY);
-        
-        // Schedule based on time of day
-        if (hour >= 6 && hour < 18) {
-            // Day - schedule for next 2 hours
-            calendar.add(Calendar.HOUR_OF_DAY, 2);
-        } else {
-            // Night - schedule for 11 PM or next occurrence
-            if (hour < 23) {
-                calendar.set(Calendar.HOUR_OF_DAY, 23);
-                calendar.set(Calendar.MINUTE, 0);
-            } else {
-                // Next day at 11 PM
-                calendar.add(Calendar.DAY_OF_MONTH, 1);
-                calendar.set(Calendar.HOUR_OF_DAY, 23);
-                calendar.set(Calendar.MINUTE, 0);
-            }
-        }
+        calendar.add(Calendar.HOUR_OF_DAY, 2);
         
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
@@ -298,7 +265,7 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
             );
 
             // Select a random track
-            currentAudioFile = getRandomTrack();
+            currentAudioFile = getNextTrack();
             Log.d(TAG, "Selected track: " + currentAudioFile);
 
             // Open audio from assets
@@ -325,7 +292,7 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         }
     }
     
-    private String getRandomTrack() {
+    private String getNextTrack() {
         // Get current time to determine day or night
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         

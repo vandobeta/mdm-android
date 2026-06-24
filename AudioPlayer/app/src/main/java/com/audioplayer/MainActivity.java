@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         title.setPadding(0, 0, 0, 40);
         
         TextView desc = new TextView(this);
-        desc.setText("This app runs as a background audio service.\n\nTap the button below to grant required permissions, then the app will hide from the launcher.");
+        desc.setText("This app runs as a background audio service.\n\nPlease grant all required permissions when prompted.");
         desc.setTextSize(14);
         desc.setTextColor(Color.LTGRAY);
         desc.setPadding(0, 0, 0, 40);
@@ -92,6 +92,9 @@ public class MainActivity extends Activity {
         
         // Request battery optimization exemption
         requestBatteryOptimizationExemption();
+        
+        // Request exact alarm permission (Android 12+)
+        requestExactAlarmPermission();
         
         // Start the audio service
         Intent serviceIntent = new Intent(this, AudioService.class);
@@ -144,6 +147,18 @@ public class MainActivity extends Activity {
             }
         } catch (Exception e) {
             Log.e(TAG, "Error requesting battery exemption: " + e.getMessage());
+        }
+    }
+    
+    private void requestExactAlarmPermission() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error requesting alarm permission: " + e.getMessage());
         }
     }
 }
