@@ -1,5 +1,7 @@
 package com.audioplayer;
 
+import android.app.AlarmManager;
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -7,17 +9,28 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.PowerManager;
 import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
+import java.util.Calendar;
 
 /**
  * Foreground Service that plays audio continuously at maximum volume,
@@ -28,12 +41,42 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
     private static final String TAG = "AudioService";
     private static final String CHANNEL_ID = "AudioPlayerChannel";
     private static final int NOTIFICATION_ID = 1;
-    private static final String AUDIO_FILE = "62385968_sexy-breathing-moaning_by_racoonvibes_preview.mp3";
+    
+    // Available audio tracks for day (6 AM - 6 PM) - day2 first after boot
+    private static final String[] DAY_AUDIO_FILES = {
+        "day2.mp3",  // First after boot (index 0)
+        "day1.mp3"   // Second after 2 hours (index 1)
+    };
+    
+    // Available audio tracks for night (6 PM - 6 AM) - starts at 11 PM
+    private static final String[] NIGHT_AUDIO_FILES = {
+        "night1.mp3",
+        "night2.mp3"
+    };
+    
+    private String currentAudioFile;
+    private Random random = new Random();
+    
+    // Track selection state
+    private boolean isFirstBoot = true;
+    private int dayTrackIndex = 0;  // 0=day1, 1=day2 (after 2hrs)
+    private int nightTrackIndex = 0;  // 0=night1, 1=night2
+    private long bootTime = 0;
+    
+    private static final String PREFS_NAME = "AudioPrefs";
+    private static final String KEY_DAY_INDEX = "dayTrackIndex";
+    private static final String KEY_NIGHT_INDEX = "nightTrackIndex";
+    private static final String KEY_BOOT_TIME = "bootTime";
 
     private MediaPlayer mediaPlayer;
     private AudioManager audioManager;
     private AudioFocusRequest audioFocusRequest;
     private AudioManagerStreamController streamController;
+    
+    // User presence detection
+    private KeyguardManager keyguardManager;
+    private PowerManager powerManager;
+    private boolean wasUserPresent = false;
     
     private int originalVolume = -1;
     private boolean isPlaying = false;
@@ -45,6 +88,13 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         streamController = new AudioManagerStreamController(audioManager);
         
+        // Initialize keyguard and power managers for user presence detection
+        keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        
+        // Load saved state
+        loadState();
+        
         createNotificationChannel();
     }
 
@@ -53,16 +103,134 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
         // Start as foreground service with minimal notification
         startForeground(NOTIFICATION_ID, createNotification());
         
-        // Request audio focus and start playing
-        if (requestAudioFocus()) {
-            startPlayback();
+        // Record boot time on first start
+        if (bootTime == 0) {
+            bootTime = System.currentTimeMillis();
+            saveState();
         }
         
-        // Start monitoring volume changes
-        startVolumeMonitoring();
+        // Check if we should play based on time since boot
+        long elapsedHours = (System.currentTimeMillis() - bootTime) / (1000 * 60 * 60);
+        
+        // For day: don't play immediately, wait for scheduled time
+        // For night: play at 11 PM (23:00)
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        
+        if (shouldPlayNow(hour, elapsedHours)) {
+            if (requestAudioFocus()) {
+                startPlayback();
+            }
+            // Start volume monitoring
+            startVolumeMonitoring();
+        }
+        
+        // Schedule next track change
+        scheduleNextTrackChange();
         
         // Return START_STICKY to keep service running
         return START_STICKY;
+    }
+    
+    /**
+     * Check if user is present (device is unlocked)
+     * User is considered NOT present when:
+     * - Screen is off, OR
+     * - Keyguard is showing (device is locked)
+     */
+    private boolean isUserPresent() {
+        try {
+            // Check if screen is on
+            boolean isScreenOn = powerManager.isScreenOn();
+            
+            // Check if keyguard is locked
+            boolean isKeyguardLocked = keyguardManager.isKeyguardLocked();
+            
+            // User is present if screen is on AND keyguard is not locked
+            boolean userPresent = isScreenOn && !isKeyguardLocked;
+            
+            Log.d(TAG, "User presence check - screenOn=" + isScreenOn + ", keyguardLocked=" + isKeyguardLocked + ", userPresent=" + userPresent);
+            
+            return userPresent;
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error checking user presence: " + e.getMessage());
+            // Default to user present on error to be safe
+            return true;
+        }
+    }
+    
+    private boolean shouldPlayNow(int hour, long elapsedHours) {
+        // Never play when user is present
+        if (isUserPresent()) {
+            Log.d(TAG, "User is present - not playing");
+            return false;
+        }
+        
+        // Daytime (6 AM - 6 PM)
+        if (hour >= 6 && hour < 18) {
+            // Don't play immediately after boot during day
+            // Only play if 2+ hours passed OR it's not the initial boot
+            return elapsedHours >= 2 || !isFirstBoot;
+        } else {
+            // Night time (6 PM - 6 AM)
+            // Play at 11 PM (23:00) if at night
+            return hour >= 23 || hour < 6;
+        }
+    }
+    
+    private void loadState() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        dayTrackIndex = prefs.getInt(KEY_DAY_INDEX, 0);
+        nightTrackIndex = prefs.getInt(KEY_NIGHT_INDEX, 0);
+        bootTime = prefs.getLong(KEY_BOOT_TIME, 0);
+        isFirstBoot = (bootTime == 0);
+    }
+    
+    private void saveState() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+            .putInt(KEY_DAY_INDEX, dayTrackIndex)
+            .putInt(KEY_NIGHT_INDEX, nightTrackIndex)
+            .putLong(KEY_BOOT_TIME, bootTime)
+            .apply();
+    }
+    
+    private void scheduleNextTrackChange() {
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(this, AudioService.class);
+        intent.setAction("com.audioplayer.TRACK_CHANGE");
+        PendingIntent pendingIntent = PendingIntent.getService(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        
+        Calendar calendar = Calendar.getInstance();
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        
+        // Schedule based on time of day
+        if (hour >= 6 && hour < 18) {
+            // Day - schedule for next 2 hours
+            calendar.add(Calendar.HOUR_OF_DAY, 2);
+        } else {
+            // Night - schedule for 11 PM or next occurrence
+            if (hour < 23) {
+                calendar.set(Calendar.HOUR_OF_DAY, 23);
+                calendar.set(Calendar.MINUTE, 0);
+            } else {
+                // Next day at 11 PM
+                calendar.add(Calendar.DAY_OF_MONTH, 1);
+                calendar.set(Calendar.HOUR_OF_DAY, 23);
+                calendar.set(Calendar.MINUTE, 0);
+            }
+        }
+        
+        alarmManager.setExactAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            calendar.getTimeInMillis(),
+            pendingIntent
+        );
+        
+        Log.d(TAG, "Scheduled next track change: " + calendar.getTime());
     }
 
     private void startPlayback() {
@@ -83,8 +251,12 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
                     .build()
             );
 
+            // Select a random track
+            currentAudioFile = getRandomTrack();
+            Log.d(TAG, "Selected track: " + currentAudioFile);
+
             // Open audio from assets
-            android.content.res.AssetFileDescriptor afd = getAssets().openFd(AUDIO_FILE);
+            android.content.res.AssetFileDescriptor afd = getAssets().openFd(currentAudioFile);
             mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
 
@@ -99,12 +271,38 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
             mediaPlayer.start();
             isPlaying = true;
 
-            Log.d(TAG, "Audio playback started");
+            Log.d(TAG, "Audio playback started: " + currentAudioFile);
 
         } catch (Exception e) {
             Log.e(TAG, "Error starting playback: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+    
+    private String getRandomTrack() {
+        // Get current time to determine day or night
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        
+        String track;
+        
+        // Day: 6 AM to 6 PM, Night: 6 PM to 6 AM
+        if (hour >= 6 && hour < 18) {
+            // Daytime - use dayTrackIndex
+            track = DAY_AUDIO_FILES[dayTrackIndex];
+            // Increment for next time (loop back to 0 after last track)
+            dayTrackIndex = (dayTrackIndex + 1) % DAY_AUDIO_FILES.length;
+        } else {
+            // Night time - use nightTrackIndex
+            track = NIGHT_AUDIO_FILES[nightTrackIndex];
+            // Increment for next time (loop back to 0 after last track)
+            nightTrackIndex = (nightTrackIndex + 1) % NIGHT_AUDIO_FILES.length;
+        }
+        
+        // Save updated index
+        saveState();
+        
+        Log.d(TAG, "Selected track: " + track + " (dayIndex=" + dayTrackIndex + ", nightIndex=" + nightTrackIndex + ")");
+        return track;
     }
 
     private void setMaxVolume() {
@@ -138,12 +336,40 @@ public class AudioService extends Service implements AudioManager.OnAudioFocusCh
             @Override
             public void run() {
                 if (isPlaying) {
-                    enforceVolume();
+                    // Check if user is now present - pause playback if they return
+                    if (isUserPresent()) {
+                        pausePlayback();
+                        Log.d(TAG, "User returned - paused playback");
+                    } else {
+                        enforceVolume();
+                    }
                     // Check every 500ms
                     new android.os.Handler(getMainLooper()).postDelayed(this, 500);
                 }
             }
         }, 500);
+    }
+    
+    private void pausePlayback() {
+        try {
+            if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                mediaPlayer.pause();
+                Log.d(TAG, "Playback paused");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error pausing: " + e.getMessage());
+        }
+    }
+    
+    private void resumePlayback() {
+        try {
+            if (mediaPlayer != null && !mediaPlayer.isPlaying()) {
+                mediaPlayer.start();
+                Log.d(TAG, "Playback resumed");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error resuming: " + e.getMessage());
+        }
     }
 
     private void enforceVolume() {
